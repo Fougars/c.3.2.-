@@ -13,7 +13,7 @@ window.LESEN = {
     // https://script.google.com/macros/s/AKfycbxsEBdEnRWVoy1QzjgeS7ab-hFyGakPawRn3Sgsln0OetxwEMCy6gnqNN9bOtDiNyFA1g/exec 
     // Empty = demo mode: nothing is sent, results only show on the iPad
     // and in the teacher page (#lehrer).
-    endpoint: "",
+        endpoint: "https://script.google.com/macros/s/AKfycbxsEBdEnRWVoy1QzjgeS7ab-hFyGakPawRn3Sgsln0OetxwEMCy6gnqNN9bOtDiNyFA1g/exec",
 
     // Must be the same word as KEY in Code.gs (stops random spam).
     key: "c32-lesen",
