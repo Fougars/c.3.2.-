@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesen &amp; Verstehen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<style>
+/* VOICE: warm, calm classroom – big type, one thing at a time, nothing that scares a 9-year-old
+   IDEA: a Lesekartei – coloured reading cards pulled out of the class box
+   PICTURE: an open reading book on the start band; each text is an index card with a coloured tab
+   COLOUR and TYPE: cobalt band, sunflower support, coral accent; Fredoka titles, Andika (made for young readers) for text
+   LAYOUT: one column; on iPad landscape the text card sits left and stays put, questions scroll on the right */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1430);--ink:light-dark(#18203e,#eef1ff);--mut:light-dark(#545c78,#aab2d8);
+  --band:light-dark(#2f4bd8,#1a2878);--pick:light-dark(#2f4bd8,#8197ff);--sun:#ffc83d;--coral:light-dark(#d93d32,#ff8076);
+  --ok:light-dark(#17804a,#5fd48f);--okbg:light-dark(#e5f6eb,#11382a);--nobg:light-dark(#fdecea,#41211f);--chkbg:light-dark(#fff5d6,#3a3112);
+  --card:light-dark(#ffffff,#171f40);--line:light-dark(#dde2f1,#2c3664);--soft:light-dark(#f2f4fc,#131a38);--focus:light-dark(#ffab00,#ffd25e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Andika,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.btn,.chip,.tab,.num,.pill,.score{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;font-weight:600}
+h1{font-size:clamp(36px,5.6vw,60px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+a{color:var(--pick)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+.band{background:var(--band);color:#fff;padding:clamp(26px,4vw,56px) max(5vw,18px)}
+.band a{color:#fff}
+.lead{font-size:clamp(19px,2.2vw,23px);margin:0;opacity:.95}
+.chip{display:inline-block;background:var(--sun);color:#18203e;border-radius:999px;padding:4px 14px;font-size:17px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.row.between{justify-content:space-between}.row.end{justify-content:flex-end}
+.hint{color:var(--mut);font-size:17px;margin:10px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:0 28px;border:0;border-radius:999px;background:var(--coral);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.2);text-decoration:none;touch-action:manipulation}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.btn.alt{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.blue{background:var(--pick);color:#fff}
+.btn.sm{min-height:48px;padding:0 18px;font-size:18px}
+.btn.onband{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.linkbtn{background:none;border:0;padding:6px 0;font:inherit;color:var(--pick);text-decoration:underline;cursor:pointer;min-height:44px}
+
+/* start */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;padding-bottom:40px}
+.hero svg{width:100%;max-width:470px;height:auto;justify-self:center}
+.panel{position:relative;max-width:580px;margin:-44px auto 0;background:var(--card);border-radius:26px;padding:clamp(22px,3vw,34px);box-shadow:0 18px 40px rgba(16,24,70,.16),0 0 0 2px var(--line)}
+.big{display:block;font-family:Fredoka,system-ui,sans-serif;font-weight:600;font-size:30px;margin-bottom:12px}
+.field{width:100%;font:24px/1.3 Andika,system-ui,sans-serif;padding:14px 18px;border:3px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink)}
+.field:focus{border-color:var(--pick);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--pick) 25%,transparent)}
+.panel .btn{margin-top:20px;width:100%}
+.err{color:var(--coral)!important;font-weight:700}
+.foot{text-align:center;color:var(--mut);font-size:15px;margin:28px 0 40px}
+
+/* menu */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px;padding:30px max(5vw,18px) 50px}
+.tcard{display:flex;flex-direction:column;text-align:left;background:var(--card);color:inherit;font:inherit;border:2px solid var(--line);border-radius:22px;padding:0;overflow:hidden;cursor:pointer;min-height:200px;box-shadow:0 6px 0 var(--line);transition:transform .15s}
+.tcard:active{transform:translateY(3px)}
+.tab{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--c);color:var(--cf);padding:10px 18px;font-size:18px}
+.tcard h3{font-size:27px;line-height:1.12;margin:18px 18px 8px;text-wrap:balance}
+.tcard .meta{color:var(--mut);margin:auto 18px 18px;font-size:17px}
+.done{display:inline-block;background:var(--okbg);color:var(--ok);border-radius:999px;padding:3px 12px;font-weight:700}
+.empty{padding:40px max(5vw,18px);font-size:20px}
+
+/* text + questions */
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:2px solid var(--line);padding:10px max(4vw,14px)}
+.bar strong{flex:1;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:17px;white-space:nowrap}
+.layout{max-width:1240px;margin:0 auto;padding:22px max(4vw,14px) 16px;display:grid;gap:28px}
+.qsec{padding-bottom:60px}
+.page{background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden}
+.page h2{margin:20px 26px 8px}
+.pic{display:block;width:calc(100% - 52px);margin:8px 26px;border-radius:14px}
+.audio{margin:8px 26px 4px;display:grid;gap:6px;color:var(--mut);font-size:16px}.audio audio{width:100%}
+.body{padding:6px 26px 28px;font-size:clamp(20px,2.1vw,23px);line-height:1.78}
+.body p{margin:0 0 .85em}.body strong{background:color-mix(in srgb,var(--sun) 45%,transparent);border-radius:4px;padding:0 3px}
+.q{border:2px solid var(--line);border-radius:20px;background:var(--card);padding:18px 18px 20px;margin:0 0 16px;transition:border-color .2s}
+.q.answered{border-color:color-mix(in srgb,var(--pick) 45%,var(--line))}
+.q.missing{border-color:var(--coral);box-shadow:0 0 0 4px color-mix(in srgb,var(--coral) 25%,transparent)}
+.qt{float:left;width:100%;display:flex;gap:12px;align-items:flex-start;padding:0;margin:0 0 14px;font-size:20px;font-weight:700;line-height:1.35}
+.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sun);color:#18203e;display:grid;place-items:center;font-size:19px}
+.opts{clear:both;display:grid;gap:10px}.opts.tf{grid-template-columns:1fr 1fr}
+.opt{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 16px;border:2px solid var(--line);border-radius:15px;background:var(--soft);cursor:pointer;font-size:19px;line-height:1.3}
+.opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;border:3px solid var(--mut);background:var(--card)}
+.opt:has(input:checked){border-color:var(--pick);background:color-mix(in srgb,var(--pick) 13%,var(--card));font-weight:700}
+.opt:has(input:checked) .dot{border-color:var(--pick);background:var(--pick);box-shadow:inset 0 0 0 4px var(--card)}
+.opt:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.txt{clear:both;display:block;width:100%;font:20px/1.35 Andika,system-ui,sans-serif;padding:13px 16px;border:2px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink)}
+.txt:focus{outline:none;border-color:var(--pick);background:var(--card)}
+.sendbox{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:22px}
+.sendbox .hint{margin:0}
+.narrow-only{margin:-6px 0 10px}
+@media(min-width:900px){
+  .layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+  .read{position:sticky;top:90px;max-height:calc(100vh - 124px);max-height:calc(100dvh - 124px);overflow:auto;border-radius:24px}
+  .narrow-only{display:none}
+}
+
+/* result */
+.res{text-align:center;padding-bottom:56px}
+.stars{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}.stars svg{width:clamp(54px,9vw,80px);height:auto}
+.score{font-size:clamp(48px,9vw,84px);line-height:1;margin:6px 0 10px}
+.state{display:inline-block;margin-top:16px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 16px;font-size:16px}
+.rev{max-width:760px;margin:-30px auto 0;padding:0 max(4vw,14px)}
+.ri{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.ri .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.ri.ok .ic{background:var(--okbg);color:var(--ok)}.ri.no .ic{background:var(--nobg);color:var(--coral)}.ri.chk .ic{background:var(--chkbg);color:#a87400}
+.ri p{margin:2px 0}.ri .qq{font-weight:700}.ri .rt{color:var(--ok);font-weight:700}
+.after{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:30px auto 60px;padding:0 18px}
+
+/* modal */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(10,15,40,.55);display:grid;place-items:center;padding:20px}
+.dlg{background:var(--card);color:var(--ink);border-radius:24px;padding:26px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg p{font-size:19px;margin:0 0 22px}
+
+/* teacher */
+.tsec{padding:26px max(5vw,18px) 6px}
+.tsec h2{font-size:26px}
+.note{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin:0 0 12px;font-size:17px}
+.note.warn{background:var(--chkbg);border-color:color-mix(in srgb,var(--sun) 60%,var(--line))}
+.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+.qrc{background:#fff;color:#18203e;border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center;break-inside:avoid}
+.qrc svg{width:100%;max-width:220px;height:auto;display:block;margin:0 auto 8px}
+.qrc h3{font-size:20px;margin:4px 0}.qrc code{font-size:13px;overflow-wrap:anywhere;color:#545c78}
+.tw{overflow-x:auto;border:2px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);font-weight:700}.n{text-align:right;font-variant-numeric:tabular-nums}
+textarea.dump{width:100%;min-height:160px;font:13px/1.4 ui-monospace,monospace;margin-top:10px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);padding:10px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;padding-bottom:50px}.hero svg{max-width:340px}.opts.tf{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.noprint,.bar{display:none!important}body{background:#fff;color:#000}.band{background:#fff;color:#000;padding:10px 0}.qrgrid{grid-template-columns:repeat(2,1fr)}.tsec{padding:10px 0}}
+</style>
+<script>window.__errs=[];addEventListener('error',function(e){window.__errs.push((e.message||'Fehler')+(e.lineno?' (Zeile '+e.lineno+')':''))});</script>
+</head>
+<body>
+<div id="app"><p style="padding:30px">Lädt …</p></div>
+<noscript><p style="padding:30px">Bitte JavaScript einschalten.</p></noscript>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
+</svg>
+<script src="texte.js"></script>
+<script src="qr.js"></script>
+<script>
+{
+const D = window.LESEN;
+const S = Object.assign({ siteTitle: 'Lesen & Verstehen', className: '', endpoint: '', key: '', feedback: 'full', allowRedo: false, shuffleOptions: true }, (D && D.settings) || {});
+const TEXTS = (D && Array.isArray(D.texts) ? D.texts : []).filter(t => t && t.id && Array.isArray(t.questions));
+const LEVEL_COLORS = { 1: ['#0e8794', '#fff'], 2: ['#2f4bd8', '#fff'], 3: ['#ffc83d', '#18203e'], 4: ['#d93d32', '#fff'], 5: ['#6b3fa0', '#fff'] };
+const app = document.getElementById('app');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('lesen.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('lesen.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem('lesen.' + k); } catch (e) {} }
+};
+const byId = id => TEXTS.find(t => t.id === id);
+const visible = () => TEXTS.filter(t => !t.hidden);
+const label = t => t.hidden ? 'Text' : 'Text ' + (visible().indexOf(t) + 1);
+const lvl = t => Math.max(1, Math.min(5, (t.level | 0) || 1));
+const colorOf = t => LEVEL_COLORS[lvl(t)];
+const starsTxt = n => { n = Math.max(1, Math.min(5, (n | 0) || 1)); return '★'.repeat(n) + '☆'.repeat(5 - n); };
+const icon = (id, size) => `<svg width="${size || 24}" height="${size || 24}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+let name = store.get('name', '');
+let cur = null;        // text being answered: { t, answers, startedAt }
+let last = null;       // last result: { t, g, id, status }
+
+/* ---------- helpers ---------- */
+function cleanName(v) {
+  return String(v || '').replace(/\s+/g, ' ').trim().slice(0, 30).replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+}
+const nkey = () => name.toLowerCase();
+function doneMap() { return (store.get('done', {})[nkey()]) || {}; }
+function markDone(t, g) { const all = store.get('done', {}); all[nkey()] = Object.assign(all[nkey()] || {}, { [t.id]: { score: g.score, max: g.max } }); store.set('done', all); }
+const draftKey = t => 'draft.' + nkey() + '.' + t.id;
+function saveDraft() { if (cur) store.set(draftKey(cur.t), { answers: cur.answers, startedAt: cur.startedAt }); }
+function uid() { try { return crypto.randomUUID(); } catch (e) { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); } }
+function hash(s) { let h = 2166136261; for (const ch of s) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function optionOrder(q, i) {
+  const ix = q.options.map((_, k) => k);
+  if (!S.shuffleOptions) return ix;
+  let x = hash(nkey() + '|' + cur.t.id + '|' + i) || 1;
+  for (let k = ix.length - 1; k > 0; k--) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; const j = x % (k + 1); [ix[k], ix[j]] = [ix[j], ix[k]]; }
+  return ix;
+}
+function bodyHTML(s) {
+  return String(s || '').trim().split(/\n\s*\n/).map(p => '<p>' + esc(p.trim()).replace(/\n/g, '<br>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>') + '</p>').join('');
+}
+function isAnswered(q, a) {
+  if (q.type === 'choice') return typeof a === 'string' && q.options.includes(a);
+  if (q.type === 'truefalse') return typeof a === 'boolean';
+  return typeof a === 'string' && a.trim().length > 0;
+}
+const norm = s => String(s || '').toLowerCase().normalize('NFC').replace(/[.,;:!?"„“”'’‚‘()\[\]\-–—…]/g, ' ').replace(/\s+/g, ' ').trim();
+function matches(given, acc) { const g = norm(given), a = norm(acc); return !!g && !!a && (g === a || (' ' + g + ' ').includes(' ' + a + ' ')); }
+function grade(t, ans) {
+  const rows = t.questions.map((q, i) => {
+    const a = ans[i], r = { nr: i + 1, q: q.q, type: q.type, given: '', correct: '', ok: false, check: false, open: false };
+    if (q.type === 'choice') { r.given = a || ''; r.correct = q.answer; r.ok = a === q.answer; }
+    else if (q.type === 'truefalse') { r.given = a === true ? 'richtig' : a === false ? 'falsch' : ''; r.correct = q.answer ? 'richtig' : 'falsch'; r.ok = a === q.answer; }
+    else {
+      r.given = String(a || '').trim();
+      const acc = Array.isArray(q.accept) ? q.accept.filter(Boolean) : [];
+      if (!acc.length) { r.open = true; r.check = true; }
+      else { r.correct = acc.join(' / '); r.ok = acc.some(x => matches(r.given, x)); r.check = !r.ok; }
+    }
+    return r;
+  });
+  const scored = rows.filter(r => !r.open);
+  return { rows, score: scored.filter(r => r.ok).length, max: scored.length };
+}
+function validate() {
+  const out = [], seen = new Set();
+  if (!D) return out;
+  TEXTS.forEach(t => {
+    if (seen.has(t.id)) out.push(`Die id „${t.id}“ gibt es zweimal.`); seen.add(t.id);
+    if (!/^[A-Za-z0-9-]+$/.test(t.id)) out.push(`id „${t.id}“: nur Buchstaben, Zahlen und - erlaubt.`);
+    t.questions.forEach((q, i) => {
+      const w = `„${t.title}“, Frage ${i + 1}`;
+      if (q.type === 'choice') {
+        if (!Array.isArray(q.options) || q.options.length < 2) out.push(w + ': braucht mindestens 2 options.');
+        else if (!q.options.includes(q.answer)) out.push(w + ': answer steht nicht genau so in options – diese Frage wäre immer falsch.');
+      } else if (q.type === 'truefalse') { if (typeof q.answer !== 'boolean') out.push(w + ': answer muss true oder false sein (ohne Anführungszeichen).'); }
+      else if (q.type !== 'short') out.push(w + `: unbekannter type „${q.type}“ (wird als freie Frage gezeigt).`);
+    });
+  });
+  return out;
+}
+function modal(title, text, buttons) {
+  const v = document.createElement('div');
+  v.className = 'veil';
+  v.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT">${esc(title)}</h2><p>${esc(text)}</p><div class="row end">${buttons.map((b, i) => `<button class="btn${b.alt ? ' alt' : ''}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+  const close = () => { v.remove(); removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  v.addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]');
+    if (!b && e.target !== v) return;
+    close();
+    if (b && buttons[+b.dataset.i].act) buttons[+b.dataset.i].act();
+  });
+  addEventListener('keydown', onKey);
+  document.body.appendChild(v);
+  v.querySelector('.btn:last-child').focus();
+}
+
+/* ---------- sending (queue survives reloads and lost Wi-Fi) ---------- */
+let flushing = false, again = false;
+const status = {};
+async function sendOne(p) {
+  try {
+    const r = await fetch(S.endpoint, { method: 'POST', body: JSON.stringify(p) });   // text/plain → no CORS preflight
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (j && j.ok) return 'sent';
+    if (j && j.error === 'key') return 'rejected';
+    return 'failed';
+  } catch (e) {
+    // Reply unreadable (CORS) or offline. Fire once more without reading; the script ignores duplicates by id.
+    try { await fetch(S.endpoint, { method: 'POST', mode: 'no-cors', body: JSON.stringify(p) }); return 'sent'; } catch (e2) { return 'failed'; }
+  }
+}
+async function flushQueue() {
+  if (!S.endpoint) return;
+  if (flushing) { again = true; return; }
+  flushing = true;
+  try {
+    do {
+      again = false;
+      const done = new Set();
+      for (const p of store.get('queue', [])) {
+        const r = await sendOne(p);
+        status[p.id] = r;
+        if (r !== 'failed') done.add(p.id);
+        updateState();
+      }
+      store.set('queue', store.get('queue', []).filter(p => !done.has(p.id)));
+    } while (again);
+  } finally { flushing = false; }
+  updateState();
+}
+addEventListener('online', flushQueue);
+setInterval(() => { if (store.get('queue', []).length) flushQueue(); }, 60000);
+
+/* ---------- views ---------- */
+const BOOK = `<svg viewBox="0 0 420 300" aria-hidden="true">
+  <defs><linearGradient id="pl" x1="1" x2="0"><stop offset="0" stop-color="#dfe5fb"/><stop offset=".35" stop-color="#fff"/></linearGradient>
+  <linearGradient id="pr" x1="0" x2="1"><stop offset="0" stop-color="#dfe5fb"/><stop offset=".35" stop-color="#fff"/></linearGradient></defs>
+  <ellipse cx="210" cy="268" rx="178" ry="15" fill="#000" opacity=".2"/>
+  <path d="M26 78Q118 56 210 88Q302 56 394 78V258Q302 238 210 266Q118 238 26 258Z" fill="#d93d32"/>
+  <path d="M38 72Q122 52 206 82V250Q122 226 38 244Z" fill="#c9d2f5"/><path d="M214 82Q298 52 382 72V244Q298 226 214 250Z" fill="#c9d2f5"/>
+  <path d="M42 64Q124 44 206 76V242Q124 218 42 236Z" fill="url(#pl)"/><path d="M214 76Q296 44 378 64V236Q296 218 214 242Z" fill="url(#pr)"/>
+  <g fill="none" stroke="#b9c4f0" stroke-width="7" stroke-linecap="round">
+    <path d="M64 100Q124 84 186 106"/><path d="M64 126Q124 110 186 132"/><path d="M64 152Q124 136 186 158"/><path d="M64 178Q114 165 160 182"/>
+    <path d="M234 106Q296 84 356 100"/><path d="M234 132Q296 110 356 126"/><path d="M234 158Q296 136 356 152"/><path d="M260 184Q306 165 356 178"/></g>
+  <path d="M200 80H220V292L210 281L200 292Z" fill="#ffc83d"/>
+  <g fill="#ffc83d"><use href="#star" x="40" y="4" width="36" height="36"/><use href="#star" x="356" y="10" width="28" height="28"/><use href="#star" x="386" y="112" width="20" height="20"/></g>
+  <text x="96" y="40" font-family="Fredoka,system-ui" font-weight="600" font-size="40" fill="#fff">A</text>
+  <text x="300" y="38" font-family="Fredoka,system-ui" font-weight="600" font-size="36" fill="#fff" opacity=".9">b</text>
+</svg>`;
+
+function renderBroken() {
+  app.innerHTML = `<header class="band"><div class="wrap"><h1>Die Texte konnten nicht geladen werden</h1>
+  <p class="lead">Meistens ist es ein kleiner Tippfehler in <b>texte.js</b> – ein fehlendes Komma, eine Klammer oder ein Anführungszeichen.</p></div></header>
+  <main class="tsec wrap">${(window.__errs || []).map(e => `<p class="note warn">${esc(e)}</p>`).join('') || '<p class="note">Liegt texte.js im selben Ordner wie index.html?</p>'}</main>`;
+}
+
+function renderStart() {
+  document.title = S.siteTitle;
+  app.innerHTML = `
+  <header class="band"><div class="wrap hero">
+    <div>${S.className ? `<p class="chip">${esc(S.className)}</p>` : ''}<h1>${esc(S.siteTitle)}</h1><p class="lead">Lies einen Text und beantworte die Fragen.</p></div>
+    ${BOOK}
+  </div></header>
+  <main class="wrap" style="padding:0 18px">
+    <form class="panel" id="nameForm" autocomplete="off" novalidate>
+      <label for="nm" class="big">Wie heißt du?</label>
+      <input id="nm" class="field" type="text" maxlength="30" placeholder="Dein Vorname" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <p class="hint" id="nmHint">Schreib deinen Vornamen.</p>
+      <button class="btn" type="submit">Los geht’s</button>
+    </form>
+    <p class="foot"><a href="#lehrer">Lehrerbereich</a>${S.endpoint ? '' : ' · Demo-Modus'}</p>
+  </main>`;
+}
+
+function renderMenu() {
+  document.title = S.siteTitle;
+  const d = doneMap();
+  const cards = visible().map(t => {
+    const [bg, fg] = colorOf(t), r = d[t.id], n = t.questions.length;
+    return `<button class="tcard" data-open="${esc(t.id)}" style="--c:${bg};--cf:${fg}">
+      <span class="tab"><span>${esc(label(t))}</span><span aria-label="Stufe ${lvl(t)} von 5">${starsTxt(t.level)}</span></span>
+      <h3>${esc(t.title)}</h3>
+      <span class="meta">${r ? `<span class="done">Fertig · ${r.score} von ${r.max}</span>` : plural(n, 'Frage', 'Fragen')}</span>
+    </button>`;
+  }).join('');
+  app.innerHTML = `
+  <header class="band"><div class="wrap row between">
+    <div><h1>Hallo, ${esc(name)}!</h1><p class="lead">Such dir einen Text aus.</p></div>
+    <button class="btn sm onband" data-act="logout">Nicht ${esc(name)}? Name ändern</button>
+  </div></header>
+  <main class="wrap">${cards ? `<div class="grid">${cards}</div>` : '<p class="empty">Hier sind noch keine Texte.</p>'}</main>`;
+}
+
+function openText(id) {
+  const t = byId(id);
+  if (!t) return renderMenu();
+  const r = doneMap()[t.id];
+  if (r && !S.allowRedo) {
+    renderMenu();
+    return modal('Schon fertig!', `Diesen Text hast du schon abgegeben (${r.score} von ${r.max} Punkten). Such dir einen anderen aus.`, [{ label: 'OK' }]);
+  }
+  const dr = store.get(draftKey(t), null);
+  cur = { t, answers: (dr && dr.answers) || {}, startedAt: (dr && dr.startedAt) || Date.now() };
+  renderText();
+  scrollTo(0, 0);
+}
+
+function qHTML(q, i) {
+  const a = cur.answers[i];
+  let inner;
+  if (q.type === 'choice') {
+    inner = `<div class="opts">${optionOrder(q, i).map(k => `<label class="opt"><input type="radio" name="q${i}" value="${k}"${a === q.options[k] ? ' checked' : ''}><span class="dot"></span><span>${esc(q.options[k])}</span></label>`).join('')}</div>`;
+  } else if (q.type === 'truefalse') {
+    inner = `<div class="opts tf">${[[true, 'richtig'], [false, 'falsch']].map(([v, l]) => `<label class="opt"><input type="radio" name="q${i}" value="${v}"${a === v ? ' checked' : ''}><span class="dot"></span><span>${l}</span></label>`).join('')}</div>`;
+  } else {
+    inner = `<input class="txt" type="text" name="q${i}" value="${esc(a || '')}" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" placeholder="Deine Antwort" aria-labelledby="qt${i}">`;
+  }
+  return `<fieldset class="q${isAnswered(q, a) ? ' answered' : ''}" id="qq${i}"><legend class="qt" id="qt${i}"><span class="num">${i + 1}</span><span>${esc(q.q)}</span></legend>${inner}</fieldset>`;
+}
+
+function renderText() {
+  const t = cur.t, [bg, fg] = colorOf(t);
+  document.title = t.title + ' · ' + S.siteTitle;
+  app.innerHTML = `
+  <div class="bar"><button class="btn alt sm" data-act="menu">← Texte</button><strong>${esc(t.title)}</strong><span class="pill" id="prog"></span></div>
+  <main class="layout">
+    <section class="read" aria-label="Text"><article class="page" style="--c:${bg};--cf:${fg}">
+      <div class="tab"><span>${esc(label(t))}</span><span aria-label="Stufe ${lvl(t)} von 5">${starsTxt(t.level)}</span></div>
+      <h2>${esc(t.title)}</h2>
+      ${t.image ? `<img class="pic" src="${esc(t.image)}" alt="">` : ''}
+      ${t.audio ? `<div class="audio"><span>Text anhören</span><audio controls preload="none" src="${esc(t.audio)}"></audio></div>` : ''}
+      <div class="body">${bodyHTML(t.body)}</div>
+    </article></section>
+    <section class="qsec" aria-label="Fragen">
+      <h2>Fragen</h2>
+      <p class="narrow-only"><button type="button" class="linkbtn" data-act="totext">↑ Text nochmal lesen</button></p>
+      <form id="qForm" autocomplete="off" novalidate>
+        ${t.questions.map(qHTML).join('')}
+        <div class="sendbox"><button class="btn" type="submit">Abgeben</button><p class="hint" id="left"></p></div>
+      </form>
+    </section>
+  </main>`;
+  updateProgress();
+}
+
+function updateProgress() {
+  if (!cur) return;
+  const qs = cur.t.questions, n = qs.filter((q, i) => isAnswered(q, cur.answers[i])).length, left = qs.length - n;
+  const p = document.getElementById('prog'), l = document.getElementById('left');
+  if (p) p.textContent = `${n} von ${qs.length}`;
+  if (l) l.textContent = left ? `Noch ${plural(left, 'Frage', 'Fragen')} offen.` : 'Alles beantwortet!';
+}
+
+function trySubmit() {
+  const qs = cur.t.questions, miss = qs.findIndex((q, i) => !isAnswered(q, cur.answers[i]));
+  if (miss >= 0) {
+    const el = document.getElementById('qq' + miss);
+    el.classList.add('missing');
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    setTimeout(() => el.classList.remove('missing'), 1800);
+    return;
+  }
+  modal('Bist du fertig?', 'Wenn du abgibst, kannst du nichts mehr ändern.', [{ label: 'Nochmal prüfen', alt: true }, { label: 'Ja, abgeben', act: submit }]);
+}
+
+function submit() {
+  const { t, answers, startedAt } = cur, g = grade(t, answers);
+  const p = { id: uid(), key: S.key, sentAt: new Date().toISOString(), name, className: S.className, textId: t.id, textTitle: t.title,
+    score: g.score, max: g.max, toCheck: g.rows.filter(r => r.check).length, seconds: Math.round((Date.now() - startedAt) / 1000), answers: g.rows };
+  markDone(t, g);
+  store.del(draftKey(t));
+  const arch = store.get('archive', []); arch.push({ id: p.id, at: p.sentAt, name, text: t.title, score: g.score, max: g.max, toCheck: p.toCheck, seconds: p.seconds }); store.set('archive', arch.slice(-400));
+  last = { t, g, id: p.id };
+  cur = null;
+  if (S.endpoint) { store.set('queue', store.get('queue', []).concat([p])); status[p.id] = 'sending'; }
+  renderResult();
+  scrollTo(0, 0);
+  flushQueue();
+}
+
+function stateText() {
+  if (!last) return '';
+  if (!S.endpoint) return 'Demo-Modus: nichts gesendet';
+  const s = status[last.id];
+  if (s === 'sent') return 'Gesendet ✓';
+  if (s === 'rejected') return 'Nicht angekommen – bitte sag Bescheid.';
+  if (s === 'failed') return 'Gespeichert – wird gesendet, sobald Internet da ist.';
+  return 'Wird gesendet …';
+}
+function updateState() { const el = document.getElementById('state'); if (el) el.textContent = stateText(); const q = document.getElementById('qcount'); if (q) q.textContent = store.get('queue', []).length; }
+
+function renderResult() {
+  const { t, g } = last, pct = g.max ? g.score / g.max : 1, tier = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+  const msg = tier === 3 ? 'Super gemacht!' : tier === 2 ? 'Gut gemacht!' : 'Danke fürs Mitmachen! Lies den Text später nochmal in Ruhe.';
+  const pending = g.rows.filter(r => r.check).length;
+  const next = visible().find(x => x !== t && !doneMap()[x.id]);
+  let head, review = '';
+  if (S.feedback === 'none') {
+    head = `<h1>Danke, ${esc(name)}!</h1><p class="lead">Deine Antworten sind abgegeben.</p>`;
+  } else {
+    head = `<div class="stars" aria-label="${tier} von 3 Sternen">${[1, 2, 3].map(k => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star" fill="${k <= tier ? '#ffc83d' : 'rgba(255,255,255,.25)'}"/></svg>`).join('')}</div>
+      <p class="score">${g.score} von ${g.max}</p><h1 style="font-size:clamp(28px,4vw,40px)">${msg}</h1>
+      ${pending ? `<p class="lead">${pending === 1 ? 'Eine Antwort wird' : pending + ' Antworten werden'} noch kontrolliert.</p>` : ''}`;
+    if (S.feedback === 'full') {
+      review = `<section class="rev" aria-label="Deine Antworten">${g.rows.map(r => {
+        const cls = r.ok ? 'ok' : r.check ? 'chk' : 'no', ic = r.ok ? 'ok' : r.check ? 'eye' : 'no';
+        const extra = r.ok ? '' : r.open ? '<p>Das wird später gelesen.</p>' : r.check ? '<p>Das wird noch kontrolliert.</p>' : `<p class="rt">Richtig ist: ${esc(r.correct)}</p>`;
+        return `<div class="ri ${cls}"><span class="ic">${icon(ic, 24)}</span><div><p class="qq">${r.nr}. ${esc(r.q)}</p><p>Deine Antwort: ${esc(r.given)}</p>${extra}</div></div>`;
+      }).join('')}</section>`;
+    }
+  }
+  app.innerHTML = `
+  <header class="band res"><div class="wrap">${head}<p class="state" id="state">${esc(stateText())}</p></div></header>
+  ${review}
+  <div class="after">
+    ${next ? `<button class="btn blue" data-open="${esc(next.id)}">Nächster Text: ${esc(next.title)}</button>` : ''}
+    <button class="btn alt" data-act="menu">Zur Übersicht</button>
+    <button class="btn" data-act="logout">Fertig – nächstes Kind</button>
+  </div>`;
+}
+
+function renderTeacher() {
+  document.title = 'Lehrerbereich · ' + S.siteTitle;
+  const base = location.href.split('#')[0];
+  const qr = u => (window.QR ? window.QR.svg(u, { margin: 3 }) : '');
+  const links = [{ title: 'Alle Texte', url: base }].concat(TEXTS.map(t => ({ title: t.title, url: base + '#' + t.id, hidden: t.hidden })));
+  const arch = store.get('archive', []).slice().reverse();
+  const fmt = iso => { try { return new Date(iso).toLocaleString('de-LU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return iso; } };
+  const mins = s => s >= 60 ? Math.round(s / 60) + ' min' : s + ' s';
+  const problems = validate();
+  app.innerHTML = `
+  <header class="band"><div class="wrap row between"><div><h1>Lehrerbereich</h1><p class="lead">QR-Codes zum Ausdrucken und Abgaben auf diesem Gerät.</p></div>
+    <div class="row noprint"><button class="btn sm onband" data-act="print">Drucken</button><button class="btn sm onband" data-act="leave">Zur Schülerseite</button></div></div></header>
+  <main class="wrap">
+    <section class="tsec noprint"><h2>Status</h2>
+      ${S.endpoint ? `<p class="note">Abgaben gehen an dein Google-Skript (E-Mail + Tabelle). Noch nicht gesendet auf diesem iPad: <b id="qcount">${store.get('queue', []).length}</b></p>
+        ${store.get('queue', []).length ? '<p class="row"><button class="btn sm blue" data-act="flush">Jetzt senden</button></p>' : ''}`
+      : `<p class="note warn"><b>Demo-Modus.</b> In texte.js ist noch keine endpoint-Adresse eingetragen – es wird nichts gesendet. Die Ergebnisse siehst du unten (nur auf diesem Gerät).</p>`}
+      ${problems.map(p => `<p class="note warn">${esc(p)}</p>`).join('')}
+    </section>
+    <section class="tsec"><h2>QR-Codes</h2>
+      <p class="hint noprint" style="margin:-6px 0 14px">Sie zeigen auf die Adresse, unter der diese Seite gerade offen ist. Ein Text-QR öffnet nach dem Namen direkt diesen Text – auch versteckte Texte.</p>
+      <div class="qrgrid">${links.map(l => `<div class="qrc">${qr(l.url)}<h3>${esc(l.title)}${l.hidden ? ' (versteckt)' : ''}</h3><code>${esc(l.url)}</code></div>`).join('')}</div>
+    </section>
+    <section class="tsec noprint"><h2>Abgaben auf diesem Gerät</h2>
+      ${arch.length ? `<div class="tw"><table><thead><tr><th>Wann</th><th>Name</th><th>Text</th><th class="n">Punkte</th><th class="n">Prüfen</th><th class="n">Zeit</th></tr></thead><tbody>
+        ${arch.map(a => `<tr><td>${esc(fmt(a.at))}</td><td>${esc(a.name)}</td><td>${esc(a.text)}</td><td class="n">${a.score}/${a.max}</td><td class="n">${a.toCheck || ''}</td><td class="n">${esc(mins(a.seconds || 0))}</td></tr>`).join('')}
+        </tbody></table></div>
+        <p class="row" style="margin-top:14px"><button class="btn sm alt" data-act="copy">Als Tabelle kopieren</button><button class="btn sm alt" data-act="reset">Liste und Häkchen löschen</button></p><div id="dumpHere"></div>`
+      : '<p class="note">Noch keine Abgaben auf diesem Gerät.</p>'}
+    </section>
+  </main>`;
+}
+
+/* ---------- routing & events ---------- */
+function route() {
+  if (!D) return renderBroken();
+  const h = decodeURIComponent((location.hash || '').slice(1));
+  if (h === 'lehrer') return renderTeacher();
+  if (!name) return renderStart();
+  if (h && byId(h) && (!doneMap()[h] || S.allowRedo)) return openText(h);
+  renderMenu();
+}
+addEventListener('hashchange', () => { cur = null; route(); });
+
+app.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'nameForm') {
+    const v = cleanName(document.getElementById('nm').value), hint = document.getElementById('nmHint');
+    if (v.replace(/[^\p{L}]/gu, '').length < 2) { hint.textContent = 'Bitte schreib deinen Vornamen.'; hint.classList.add('err'); document.getElementById('nm').focus(); return; }
+    name = v; store.set('name', v); route(); scrollTo(0, 0);
+  } else if (e.target.id === 'qForm') trySubmit();
+});
+function onAnswer(e) {
+  const el = e.target;
+  if (!cur || !/^q\d+$/.test(el.name || '')) return;
+  const i = +el.name.slice(1), q = cur.t.questions[i];
+  if (q.type === 'choice') cur.answers[i] = q.options[+el.value];
+  else if (q.type === 'truefalse') cur.answers[i] = el.value === 'true';
+  else cur.answers[i] = el.value;
+  saveDraft();
+  document.getElementById('qq' + i).classList.toggle('answered', isAnswered(q, cur.answers[i]));
+  updateProgress();
+}
+app.addEventListener('change', onAnswer);
+app.addEventListener('input', onAnswer);
+app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('txt')) { e.preventDefault(); e.target.blur(); } });
+app.addEventListener('click', async e => {
+  const o = e.target.closest('[data-open]');
+  if (o) return openText(o.dataset.open);
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'menu') { cur = null; renderMenu(); scrollTo(0, 0); }
+  else if (act === 'logout') { name = ''; cur = null; last = null; store.del('name'); renderStart(); scrollTo(0, 0); }
+  else if (act === 'totext') document.querySelector('.read').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  else if (act === 'leave') { location.hash = ''; }
+  else if (act === 'print') { try { print(); } catch (err) {} }
+  else if (act === 'flush') { a.disabled = true; await flushQueue(); a.disabled = false; renderTeacher(); }
+  else if (act === 'copy') {
+    const rows = [['Datum', 'Name', 'Text', 'Punkte', 'Max', 'Prüfen', 'Sekunden']].concat(store.get('archive', []).map(x => [x.at, x.name, x.text, x.score, x.max, x.toCheck || 0, x.seconds || 0]));
+    const tsv = rows.map(r => r.map(c => String(c).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(tsv); a.textContent = 'Kopiert ✓'; }
+    catch (err) { const box = document.getElementById('dumpHere'); box.innerHTML = '<textarea class="dump" readonly></textarea>'; box.firstChild.value = tsv; box.firstChild.select(); }
+  }
+  else if (act === 'reset') modal('Alles löschen?', 'Die Liste und alle „Fertig“-Häkchen auf diesem Gerät werden gelöscht. Was schon gesendet wurde, bleibt in deiner E-Mail und Tabelle.', [{ label: 'Abbrechen', alt: true }, { label: 'Löschen', act: () => { store.del('archive'); store.del('done'); renderTeacher(); } }]);
+});
+
+route();
+flushQueue();
+}
+</script>
+</body>
+</html>
